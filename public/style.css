@@ -798,6 +798,7 @@ body.dark .modal-card .modal-footer {
   .charts-container,
   .form-row,
   .form-row-2col {
+    display: grid !important;
     grid-template-columns: 1fr;
   }
 }
