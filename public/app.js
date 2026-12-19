@@ -23,10 +23,10 @@ let budgets = [];
    API Fetch Functions (Server Communication)
    ========================================================================== */
 
-// 1. 서버에서 데이터 가져오기 (Read)
+// 1. Fetch data from server (Read)
 async function loadDataFromServer() {
   try {
-    // 환율 데이터 안전 조회 (실패해도 앱이 멈추지 않음)
+    // Fetch exchange rates safely (app continues running on failure)
     try {
       const rateRes = await fetch(`${API_BASE_URL}/rates`);
       if (rateRes.ok) {
@@ -37,10 +37,10 @@ async function loadDataFromServer() {
         }
       }
     } catch (rateErr) {
-      console.warn("환율 조회 실패, 기본 환율을 적용합니다:", rateErr);
+      console.warn("Failed to fetch exchange rates; using fallback rates:", rateErr);
     }
 
-    // 구독 및 예산 데이터 조회
+    // Fetch subscriptions and budgets
     const [subRes, budgetRes] = await Promise.all([
       fetch(`${API_BASE_URL}/subscriptions`),
       fetch(`${API_BASE_URL}/budgets`)
@@ -53,14 +53,14 @@ async function loadDataFromServer() {
     subscriptions = await subRes.json();
     budgets = await budgetRes.json();
 
-    // 화면 렌더링 실행
+    // Render UI
     renderAll();
   } catch (error) {
     console.error("Error loading data:", error);
   }
 }
 
-// 2. 서버에 데이터 추가하기 (Create)
+// 2. Create data on server (Create)
 async function createData(endpoint, data) {
   try {
     const response = await fetch(`${API_BASE_URL}/${endpoint}`, {
@@ -69,13 +69,13 @@ async function createData(endpoint, data) {
       body: JSON.stringify(data)
     });
     if (!response.ok) throw new Error('Failed to create data');
-    await loadDataFromServer(); // 성공 시 서버에서 최신 데이터 다시 불러오기
+    await loadDataFromServer(); // Reload latest data from server on success
   } catch (error) {
     console.error(`Error creating ${endpoint}:`, error);
   }
 }
 
-// 3. 서버 데이터 수정하기 (Update)
+// 3. Update data on server (Update)
 async function updateData(endpoint, id, data) {
   try {
     const response = await fetch(`${API_BASE_URL}/${endpoint}/${id}`, {
@@ -90,7 +90,7 @@ async function updateData(endpoint, id, data) {
   }
 }
 
-// 4. 서버 데이터 삭제하기 (Delete)
+// 4. Delete data on server (Delete)
 async function deleteData(endpoint, id) {
   try {
     const response = await fetch(`${API_BASE_URL}/${endpoint}/${id}`, {
@@ -145,13 +145,13 @@ function updateCurrencyLabels() {
   if (costLabel) costLabel.textContent = `Billing Amount (${currentCurrency}) *`;
   if (budgetLabel) budgetLabel.textContent = `Monthly Cap (${currentCurrency}) *`;
 
-  // 예산 입력 폼의 통화 드롭다운도 현재 통화로 자동 변경
+  // Sync budget form currency dropdown with the current display currency
   const budgetCurrencySelect = document.getElementById("budget-currency");
   if (budgetCurrencySelect) {
     budgetCurrencySelect.value = currentCurrency;
   }
 
-  // 만약 예산 수정(Edit) 중일 때 상단 통화를 바꾸면 입력창에 적힌 금액도 즉시 환산
+  // Convert cap input immediately if global currency changes while editing a budget
   const editingBudgetId = document.getElementById("budget-id")?.value;
   if (editingBudgetId) {
     const b = budgets.find((item) => item.id === editingBudgetId);
@@ -184,12 +184,12 @@ function renderCharts() {
   const rate = EXCHANGE_RATES[currentCurrency] || 1;
   const symbol = CURRENCY_SYMBOLS[currentCurrency] || "$";
 
-  // 다크모드 여부 확인 및 차트 내부 텍스트/그리드 색상 설정
+  // Detect dark mode and set chart text and grid colors
   const isDark = document.body.classList.contains("dark");
   const textColor = isDark ? "#f8fafc" : "#1e293b";
   const gridColor = isDark ? "rgba(255, 255, 255, 0.1)" : "rgba(0, 0, 0, 0.08)";
 
-  // 1. 도넛 차트 데이터: 통화에 상관없이 카테고리별 비율(%)로 계산 (소수점 제거)
+  // 1. Doughnut chart data: category share (%) independent of currency (rounded integers)
   const catTotals = {};
   budgets.forEach(b => catTotals[b.categoryName] = 0);
   activeSubs.forEach(s => {
@@ -203,7 +203,7 @@ function renderCharts() {
     totalMonthlyUSD > 0 ? Math.round((val / totalMonthlyUSD) * 100) : 0
   );
 
-  // 2. 바 차트 데이터: 현재 선택된 통화(currentCurrency)로 환산 후 소수점 반올림 제거
+  // 2. Bar chart data: convert to currentCurrency and round to whole numbers
   const monthlyData = new Array(12).fill(0);
   activeSubs.forEach(s => {
     const convertedCost = s.cost * rate;
@@ -215,7 +215,7 @@ function renderCharts() {
     }
   });
 
-  // 모든 월별 데이터를 정수로 변환 (소수점 완전 제거)
+  // Round all monthly values to integers
   const roundedMonthlyData = monthlyData.map(val => Math.round(val));
 
   const maxMonthValue = Math.max(...roundedMonthlyData);
@@ -229,7 +229,7 @@ function renderCharts() {
   if (myBarChart) myBarChart.destroy();
   if (myDoughnutChart) myDoughnutChart.destroy();
 
-  // 바 차트 생성
+  // Create bar chart
   const ctxBar = document.getElementById('monthlyBarChart').getContext('2d');
   myBarChart = new Chart(ctxBar, {
     type: 'bar',
@@ -254,7 +254,7 @@ function renderCharts() {
           beginAtZero: true,
           ticks: {
             color: textColor,
-            precision: 0, // Y축 소수점 방지
+            precision: 0, // Prevent decimal ticks on Y-axis
             callback: function(value) {
               return symbol + Math.round(value).toLocaleString();
             }
@@ -272,7 +272,7 @@ function renderCharts() {
         },
         tooltip: {
           callbacks: {
-            // 마우스 커서를 올렸을 때 소수점 없이 정수와 통화기호만 출력
+            // Format hover tooltip as currency symbol and whole number
             label: function(context) {
               return ` ${symbol}${Math.round(context.parsed.y).toLocaleString()}`;
             }
@@ -282,7 +282,7 @@ function renderCharts() {
     }
   });
 
-  // 도넛 차트 생성
+  // Create doughnut chart
   const ctxDoughnut = document.getElementById('categoryDoughnutChart').getContext('2d');
   myDoughnutChart = new Chart(ctxDoughnut, {
     type: 'doughnut',
@@ -309,7 +309,7 @@ function renderCharts() {
         },
         tooltip: {
           callbacks: {
-            // 마우스 커서를 올렸을 때 소수점 없이 정수 퍼센트(%)로만 출력
+            // Format hover tooltip as whole-number percentage (%)
             label: function(context) {
               return ` ${context.label}: ${Math.round(context.parsed)}%`;
             }
@@ -490,7 +490,7 @@ function openModal(editId = null) {
     document.getElementById("sub-category").value = sub.category;
     document.getElementById("sub-cycle").value = sub.billingCycle;
 
-    // 현재 선택된 통화 단위로 환산해서 보여줌
+    // Convert stored USD cost to the current display currency
     const currentRate = EXCHANGE_RATES[currentCurrency] || 1;
     const convertedCost = sub.cost * currentRate;
     document.getElementById("sub-cost").value = (currentCurrency === "KRW" ? Math.round(convertedCost) : convertedCost.toFixed(2));
@@ -564,7 +564,7 @@ window.deleteBudget = (id) => {
    ========================================================================== */
 document.addEventListener("DOMContentLoaded", () => {
 
-  // 통화 및 테마 설정 불러오기
+  // Load saved currency and theme preferences
   const rawCurrency = localStorage.getItem(STORAGE_KEYS.CURRENCY);
   if (rawCurrency) {
     currentCurrency = rawCurrency;
@@ -586,11 +586,11 @@ document.addEventListener("DOMContentLoaded", () => {
     document.body.classList.add("dark");
   }
 
-  // 서버에서 데이터 최초 로드
+  // Initial data load from server
   loadDataFromServer();
 
   // Currency Switcher Logic
-  // Currency Switcher Logic (DB 훼손 없이 즉시 화면 재렌더링)
+  // Re-render UI immediately without modifying stored DB values
   document.getElementById("global-currency").addEventListener("change", (e) => {
     currentCurrency = e.target.value;
     localStorage.setItem(STORAGE_KEYS.CURRENCY, currentCurrency);
@@ -614,7 +614,7 @@ document.addEventListener("DOMContentLoaded", () => {
     document.body.classList.toggle("dark");
     const isDark = document.body.classList.contains("dark");
     localStorage.setItem(STORAGE_KEYS.THEME, isDark ? "dark" : "light");
-    renderCharts(); // <-- 다크모드 전환 시 차트 색상도 즉시 업데이트
+    renderCharts(); // Update chart colors immediately when toggling dark mode
   });
 
   // Modal Open/Close
@@ -647,7 +647,7 @@ document.addEventListener("DOMContentLoaded", () => {
       return;
     }
 
-    // 💡 입력된 통화 금액을 DB 저장용 기준 통화(USD)로 자동 환산
+    // Convert input amount to base currency (USD) for database storage
     const rate = EXCHANGE_RATES[selectedCurrency] || 1;
     const costInUSD = rawCost / rate;
 
@@ -656,7 +656,7 @@ document.addEventListener("DOMContentLoaded", () => {
       name,
       category,
       billingCycle,
-      cost: costInUSD, // USD 값으로 저장
+      cost: costInUSD, // Stored in USD
       nextRenewalDate,
       isActive,
       notes
@@ -689,7 +689,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     errorEl.textContent = "";
 
-    // 입력된 예산 한도를 DB 기준 통화(USD)로 자동 환산
+    // Convert input monthly cap to base currency (USD) for database storage
     const rate = EXCHANGE_RATES[selectedCurrency] || 1;
     const monthlyCapInUSD = rawCap / rate;
 
@@ -710,7 +710,7 @@ document.addEventListener("DOMContentLoaded", () => {
     document.getElementById("budget-id").value = "";
     document.getElementById("budget-form-title").textContent = "Set Category Budget";
     if (budgetCurrencyEl) budgetCurrencyEl.value = currentCurrency;
-    updateCurrencyLabels(); // <-- 드롭다운과 라벨 글자를 현재 통화로 다시 맞춤
+    updateCurrencyLabels(); // Sync currency dropdown and labels with current currency
   });
 
   document.getElementById("budget-reset-btn").addEventListener("click", () => {
@@ -718,7 +718,7 @@ document.addEventListener("DOMContentLoaded", () => {
     document.getElementById("budget-id").value = "";
     document.getElementById("budget-form-title").textContent = "Set Category Budget";
     document.getElementById("budget-form-error").textContent = "";
-    updateCurrencyLabels(); // <-- 드롭다운과 라벨 글자를 현재 통화로 다시 맞춤
+    updateCurrencyLabels(); // Sync currency dropdown and labels with current currency
   });
 
 

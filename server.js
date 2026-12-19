@@ -29,10 +29,10 @@ const db = new sqlite3.Database('./.data/database.db', (err) => {
   }
 });
 
-// DB 테이블 초기화 및 자동 더미 데이터 삽입 (Database Seeding)
+// Initialize database tables and seed initial sample data
 function initializeDB() {
   db.serialize(() => {
-    // 1. 테이블 생성
+    // 1. Create tables
     db.run(`CREATE TABLE IF NOT EXISTS budgets (
       id TEXT PRIMARY KEY,
       categoryName TEXT NOT NULL,
@@ -51,7 +51,7 @@ function initializeDB() {
       notes TEXT
     )`);
 
-    // 2. Budgets 테이블이 비어있으면 자동 데이터(Seed) 주입
+    // 2. Seed initial budget rows if the budgets table is empty
     db.get("SELECT COUNT(*) AS count FROM budgets", (err, row) => {
       if (row && row.count === 0) {
         console.log("Empty DB detected. Seeding initial Budget data...");
@@ -64,11 +64,11 @@ function initializeDB() {
       }
     });
 
-    // 3. Subscriptions 테이블이 비어있으면 자동 데이터(Seed) 주입
+    // 3. Seed initial subscription rows if the subscriptions table is empty
     db.get("SELECT COUNT(*) AS count FROM subscriptions", (err, row) => {
       if (row && row.count === 0) {
         console.log("Seeding initial Subscription data...");
-        // 날짜를 시연일 기준(오늘부터 며칠 뒤)으로 동적 생성하여 항상 D-Day가 적절하게 보이도록 처리
+        // Generate dates dynamically relative to today so D-Day badges remain relevant
         const today = new Date();
         const getFutureDate = (days) => {
           const d = new Date(today);
@@ -86,7 +86,7 @@ function initializeDB() {
         // Productivity
         insertSub.run("sub_4", "Adobe Creative Cloud", "Productivity", "monthly", 54.99, getFutureDate(5), 1, "All Apps plan");
         insertSub.run("sub_5", "GitHub Copilot", "Productivity", "monthly", 10.00, getFutureDate(12), 1, "");
-        insertSub.run("sub_6", "Notion AI", "Productivity", "monthly", 8.00, getFutureDate(20), 0, "Paused for now"); // Paused 데이터 예시
+        insertSub.run("sub_6", "Notion AI", "Productivity", "monthly", 8.00, getFutureDate(20), 0, "Paused for now"); // Example paused subscription
         
         // Utilities & Health
         insertSub.run("sub_7", "Google One", "Utilities", "monthly", 9.99, getFutureDate(2), 1, "2TB Storage");
@@ -172,7 +172,7 @@ app.delete('/subscriptions/:id', (req, res) => {
   });
 });
 
-// 3. Rates API (환율 데이터 제공)
+// 3. Rates API (Live USD exchange rates)
 app.get('/rates', async (req, res) => {
   try {
     const response = await fetch('https://open.er-api.com/v6/latest/USD');
@@ -186,7 +186,7 @@ app.get('/rates', async (req, res) => {
     }
     res.json({ USD: 1, KRW: 1400, HKD: 7.8 });
   } catch (err) {
-    // API 연결 실패 시 기본 환율 반환 (서버 다운 방지)
+    // Return fallback exchange rates on API failure to keep the server running
     res.json({ USD: 1, KRW: 1400, HKD: 7.8 });
   }
 });

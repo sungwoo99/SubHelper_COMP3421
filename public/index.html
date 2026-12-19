@@ -23,7 +23,7 @@
         </div>
       </div>
 
-      <!-- 환율 변환기 드롭다운 -->
+      <!-- Currency switcher dropdown -->
       <div class="currency-selector">
         <label for="global-currency">Change Currency:</label>
         <select id="global-currency">
@@ -186,8 +186,8 @@
          ========================================== -->
     <section id="view-budgets" class="view-section" aria-labelledby="budget-heading">
       <div class="section-header">
-        <h2 id="budget-heading">Category Budgets</h2>
-        <p class="section-desc">Configure monthly spending limits and alert thresholds per category.</p>
+        <h2 id="budget-heading">Category Budgets &amp; Data Settings</h2>
+        <p class="section-desc">Configure monthly spending limits per category and manage local storage data.</p>
       </div>
 
       <div class="dashboard-columns">
@@ -263,23 +263,23 @@
   <div id="sub-modal" class="modal-overlay">
     <div class="modal-card">
 
-      <!-- 모달 상단 헤더 (제목 + 닫기 버튼) -->
+      <!-- Modal header (title and close button) -->
       <div class="modal-header">
         <h2 id="modal-title">Add Subscription</h2>
         <button type="button" id="close-modal-btn" class="modal-close-btn" aria-label="Close">&times;</button>
       </div>
 
-      <!-- 모달 입력 폼 -->
+      <!-- Modal input form -->
       <form id="sub-form" class="modal-form">
         <input type="hidden" id="sub-id" />
 
-        <!-- 1줄: 서비스 이름 -->
+        <!-- Row 1: Service name -->
         <div class="form-group">
           <label for="sub-name">Service Name *</label>
           <input type="text" id="sub-name" placeholder="e.g. Netflix, Spotify" required />
         </div>
 
-        <!-- 2줄: 카테고리 & 결제 주기 (2단 배치) -->
+        <!-- Row 2: Category and billing cycle (2 columns) -->
         <div class="form-row-2col">
           <div class="form-group">
             <label for="sub-category">Category *</label>
@@ -295,7 +295,7 @@
           </div>
         </div>
 
-        <!-- 3줄: 결제 금액(+통화 선택) & 다음 결제일 (2단 배치) -->
+        <!-- Row 3: Billing amount (with currency) and next renewal date (2 columns) -->
         <div class="form-row-2col">
           <div class="form-group">
             <label id="label-sub-cost" for="sub-cost">Billing Amount *</label>
@@ -315,22 +315,22 @@
           </div>
         </div>
 
-        <!-- 4줄: 메모 -->
+        <!-- Row 4: Notes -->
         <div class="form-group">
           <label for="sub-notes">Notes (Optional)</label>
           <input type="text" id="sub-notes" placeholder="Shared plan, student discount, etc." />
         </div>
 
-        <!-- 5줄: 활성 상태 체크박스 -->
+        <!-- Row 5: Active status checkbox -->
         <div class="form-checkbox-group">
           <input type="checkbox" id="sub-active" checked />
           <label for="sub-active">Active subscription (include in monthly spending)</label>
         </div>
 
-        <!-- 에러 메시지 표시 영역 -->
+        <!-- Form error message area -->
         <p id="sub-form-error" class="form-error"></p>
 
-        <!-- 모달 하단 액션 버튼 (하얀 박스 내부 우측 정렬) -->
+        <!-- Modal footer action buttons (right-aligned inside card) -->
         <div class="modal-footer">
           <button type="button" id="cancel-modal-btn" class="btn btn-outline">Cancel</button>
           <button type="submit" class="btn btn-primary">Save Subscription</button>
